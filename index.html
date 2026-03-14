@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JS Exercises — Arithmetic & If-Else</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #2a2a3a;
+    --accent: #7c3aed;
+    --accent2: #06d6a0;
+    --accent3: #f72585;
+    --text: #e8e8f0;
+    --muted: #6b6b88;
+    --input-bg: #0d0d16;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0f0f1e 0%, #1a0a2e 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 32px 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(124,58,237,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 50%, rgba(6,214,160,0.1) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  header h1 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -1px;
+    background: linear-gradient(90deg, #a78bfa, #06d6a0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    position: relative;
+  }
+  header p {
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    margin-top: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* NAV TABS */
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 28px 16px 0;
+    flex-wrap: wrap;
+  }
+  nav button {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 9px 20px;
+    border-radius: 50px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  nav button:hover { border-color: var(--accent); color: var(--text); }
+  nav button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 18px rgba(124,58,237,0.45);
+  }
+
+  /* SECTIONS */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .section-header {
+    text-align: center;
+    padding: 38px 16px 24px;
+  }
+  .section-header h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .section-header .tag {
+    display: inline-block;
+    background: rgba(124,58,237,0.2);
+    border: 1px solid rgba(124,58,237,0.4);
+    color: #a78bfa;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 2px;
+    padding: 4px 12px;
+    border-radius: 50px;
+    margin-top: 8px;
+  }
+
+  /* GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 18px;
+    padding: 0 24px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-num {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), #a855f7);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .card-num.green { background: linear-gradient(135deg, #059669, #06d6a0); }
+  .card-num.pink  { background: linear-gradient(135deg, var(--accent3), #f97316); }
+  .card-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .card-body { padding: 16px 18px; }
+
+  /* INPUTS */
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .field input, .field select {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+
+  /* ROW of inputs */
+  .row { display: flex; gap: 10px; }
+  .row .field { flex: 1; }
+
+  /* BUTTON */
+  .btn {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--accent), #a855f7);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top: 4px;
+  }
+  .btn:hover { opacity: 0.9; transform: scale(0.99); }
+  .btn.green { background: linear-gradient(135deg, #059669, #06d6a0); }
+  .btn.pink   { background: linear-gradient(135deg, var(--accent3), #f97316); }
+
+  /* RESULT */
+  .result {
+    margin-top: 12px;
+    background: rgba(124,58,237,0.08);
+    border: 1px solid rgba(124,58,237,0.25);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    display: none;
+    color: #c4b5fd;
+  }
+  .result.show { display: block; }
+  .result.success { background: rgba(6,214,160,0.08); border-color: rgba(6,214,160,0.3); color: #6ee7b7; }
+  .result.warning { background: rgba(247,37,133,0.08); border-color: rgba(247,37,133,0.3); color: #fca5a5; }
+  .result strong { color: #fff; font-size: 0.88rem; }
+  .result .big { font-size: 1.05rem; color: #a78bfa; font-weight: 700; }
+  .result .big.green-text { color: #06d6a0; }
+  .result .big.pink-text  { color: #f72585; }
+
+  /* CART specific */
+  .cart-items { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .cart-item { display: flex; gap: 8px; align-items: center; }
+  .cart-item input { flex: 1; }
+  .cart-item .qty { width: 70px; flex-shrink: 0; }
+  .add-item-btn {
+    background: transparent;
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    border-radius: var(--radius);
+    padding: 7px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    width: 100%;
+    font-family: 'Space Mono', monospace;
+    transition: all 0.2s;
+  }
+  .add-item-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .remove-btn {
+    background: rgba(247,37,133,0.15);
+    border: none;
+    color: var(--accent3);
+    border-radius: 6px;
+    width: 28px; height: 28px;
+    cursor: pointer;
+    font-size: 1rem;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .remove-btn:hover { background: rgba(247,37,133,0.3); }
+
+  /* Ratings */
+  .stars-row { display: flex; gap: 6px; }
+  .stars-row input { width: 52px; }
+
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; padding: 0 12px; }
+    header { padding: 28px 16px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>JavaScript Exercises</h1>
+  <p>Arithmetic Operators &amp; If-Else Statements · Interactive Demos</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showSection('arith')">➕ Arithmetic</button>
+  <button onclick="showSection('ifelse')">🔀 If-Else</button>
+</nav>
+
+<!-- ==================== ARITHMETIC SECTION ==================== -->
+<div id="arith" class="section active">
+  <div class="section-header">
+    <h2>Arithmetic Operators</h2>
+    <div class="tag">+  −  ×  ÷  %  **</div>
+  </div>
+  <div class="grid">
+
+    <!-- 1. E-Commerce Cart -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-num">01</div>
+        <div class="card-title">E-Commerce Cart Total</div>
+      </div>
+      <div class="card-body">
+        <div class="cart-items" id="cartItems">
+          <div class="cart-item">
+            <input type="text" placeholder="Item name" class="item-name">
+            <input type="number" placeholder="Price" class="item-price" min="0">
+            <input type="number" placeholder="Qty" class="item-qty qty" min="1" value="1">
+            <button class="remove-btn" onclick="removeItem(this)">×</button>
+          </div>
+        </div>
+        <button class="add-item-btn" onclick="addCartItem()">+ Add Item</button>
+        <button class="btn" onclick="calcCart()" style="margin-top:10px">Calculate Total</button>
+        <div class="result" id="cartResult"></div>
+      </div>
+    </div>
+
+    <!-- 2. 10% Coupon Discount -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-num">02</div>
+        <div class="card-title">10% Coupon Discount</div>
+      </div>
+      <div class="card-body">
+        <div class="field"><label>Original Price ($)</label><input type="number" id="couponPrice" placeholder="e.g. 250" min="0"></div>
+        <div class="field"><label>Coupon Code</label><input type="text" id="couponCode" placeholder="Type SAVE10"></div>
+        <button class="btn" onclick="applyCoupon()">Apply Coupon</button>
+        <div class="result" id="couponResult"></div>
+      </div>
+    </div>
+
+    <!-- 3. Bill with 18% Tax -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-num">03</div>
+        <div class="card-title">Bill with 18% Tax</div>
+      </div>
+      <div class="card-body">
+        <div class="field"><label>Subtotal ($)</label><input type="number" id="taxSubtotal" placeholder="e.g. 500" min="0"></div>
+        <button class="btn" onclick="calcTax()">Calculate Bill</button>
+        <div class="result" id="taxResult"></div>
+      </div>
+    </div>
+
+    <!-- 4. BMI Calculator -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-num">04</div>
+        <div class="card-title">BMI Calculator</div>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="field"><label>Weight (kg)</label><input type="number" id="bmiWeight" placeholder="70" min="1"></div>
+          <div class="field"><label>Height (cm)</label><input type="number" id="bmiHeight" placeholder="175" min="1"></div>
+        </div>
+        <button class="btn" onclick="calcBMI()">Calculate BMI</button>
+        <div class="result" id="bmiResult"></div>
+      </div>
+    </div>
+
+    <!-- 5. Monthly Salary after Tax -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-num">05</div>
+        <div class="card-title">Monthly Salary Calculator</div>
+      </div>
+      <div class="card-body">
+        <div class="field"><label>Gross Monthly Salary ($)</label><input type="number" id="salaryGross" placeholder="e.g. 4000" min="0"></div>
+        <div class="field"><label>Tax Rate (%)</label><input type="number" id="salaryTax" placeholder="e.g. 20" min="0" max="100"></div>
+        <button class="btn" onclick="calcSalary()">Calculate Net Salary</button>
+        <div class="result" id="salaryResult"></div>
+      </div>
+    </div>
+
+    <!-- 6. Average Rating -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-num">06</div>
+        <div class="card-title">Average Product Rating</div>
+      </div>
+      <div class="card-body">
+        <div class="field"><label>Enter 5 Ratings (1–5)</label>
+          <div class="stars-row">
+            <input type="number" class="rating-in" placeholder="R1" min="1" max="5">
+            <input type="number" class="rating-in" placeholder="R2" min="1" max="5">
+            <input type="number" class="rating-in" placeholder="R3" min="1" max="5">
+            <input type="number" class="rating-in" placeholder="R4" min="1" max="5">
+            <input type="number" class="rating-in" placeholder="R5" min="1" max="5">
+          </div>
+        </div>
+        <button class="btn" onclick="calcRating()">Calculate Average</button>
+        <div class="result" id="ratingResult"></div>
+      </div>
+    </div>
+
+    <!-- 7. Delivery Charge -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-num">07</div>
+        <div class="card-title">Delivery Charge Calculator</div>
+      </div>
+      <div class="card-body">
+        <div class="field"><label>Order Amount ($)</label><input type="number" id="deliveryAmt" placeholder="e.g. 75" min="0"></div>
+        <p style="font-family:'Space Mono',monospace;font-size:0.65rem;color:var(--muted);margin-bottom:10px;line-height:1.7">
+          &lt; $30 → $8 &nbsp;|&nbsp; $30–$59 → $5 &nbsp;|&nbsp; $60–$99 → $2 &nbsp;|&nbsp; ≥ $100 → FREE
+        </p>
+        <button class="btn" onclick="calcDelivery()">Get Delivery Cost</button>
+        <div class="result" id="deliveryResult"></div>
+      </div>
+    </div>
+
+    <!-- 8. Simple Interest -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-num">08</div>
+        <div class="card-title">Simple Interest Calculator</div>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="field"><label>Principal ($)</label><input type="number" id="siP" placeholder="1000" min="0"></div>
+          <div class="field"><label>Rate (%/yr)</label><input type="number" id="siR" placeholder="5" min="0"></div>
+        </div>
+        <div class="field"><label>Time (years)</label><input type="number" id="siT" placeholder="3" min="0"></div>
+        <button class="btn" onclick="calcSI()">Calculate Interest</button>
+        <div class="result" id="siResult"></div>
+      </div>
+    </div>
+
+    <!-- 9. Remaining Balance -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-num">09</div>
+        <div class="card-title">Remaining Balance</div>
+      </div>
+      <div class="card-body">
+        <div class="field"><label>Current Balance ($)</label><input type="number" id="balAmount" placeholder="e.g. 1500" min="0"></div>
+        <div class="field"><label>Withdrawal Amount ($)</label><input type="number" id="balWithdraw" placeholder="e.g. 400" min="0"></div>
+        <button class="btn" onclick="calcBalance()">Check Balance</button>
+        <div class="result" id="balResult"></div>
+      </div>
+    </div>
+
+    <!-- 10. Time Converter -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-num">10</div>
+        <div class="card-title">Minutes → Hours & Minutes</div>
+      </div>
+      <div class="card-body">
+        <div class="field"><label>Total Minutes</label><input type="number" id="timeMin" placeholder="e.g. 135" min="0"></div>
+        <button class="btn" onclick="convertTime()">Convert</button>
+        <div class="result" id="timeResult"></div>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+</div><!-- /arith -->
+
+<!-- ==================== IF-ELSE SECTION ==================== -->
+<div id="ifelse" class="section">
+  <div class="section-header">
+    <h2>If-Else Statements</h2>
+    <div class="tag">Decision Making</div>
+  </div>
+  <div class="grid">
+
+    <!-- 1. Login System -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-num green">01</div>
+        <div class="card-title">Login System</div>
+      </div>
+      <div class="card-body">
+        <p style="font-family:'Space Mono',monospace;font-size:0.65rem;color:var(--muted);margin-bottom:10px">Hint: user = <strong style="color:#a78bfa">admin</strong> / pass = <strong style="color:#a78bfa">1234</strong></p>
+        <div class="field"><label>Username</label><input type="text" id="loginUser" placeholder="Enter username"></div>
+        <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="Enter password"></div>
+        <button class="btn green" onclick="checkLogin()">Login</button>
+        <div class="result" id="loginResult"></div>
+      </div>
+    </div>
+
+    <!-- 2. Age Restriction -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-num green">02</div>
+        <div class="card-title">Age Restriction Check</div>
+      </div>
+      <div class="card-body">
+        <div class="field"><label>Your Age</label><input type="number" id="ageInput" placeholder="e.g. 17" min="0" max="120"></div>
+        <button class="btn green" onclick="checkAge()">Check Access</button>
+        <div class="result" id="ageResult"></div>
+      </div>
+    </div>
+
+    <!-- 3. Discount System -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-num green">03</div>
+        <div class="card-title">Store Discount System</div>
+      </div>
+      <div class="card-body">
+        <div class="field"><label>Order Amount ($)</label><input type="number" id="discountOrder" placeholder="e.g. 250" min="0"></div>
+        <p style="font-family:'Space Mono',monospace;font-size:0.65rem;color:var(--muted);margin-bottom:10px;line-height:1.7">
+          &gt; $200 → 20% off &nbsp;|&nbsp; &gt; $100 → 10% off &nbsp;|&nbsp; else → no discount
+        </p>
+        <button class="btn green" onclick="calcDiscount()">Apply Discount</button>
+        <div class="result" id="discountResult"></div>
+      </div>
+    </div>
+
+    <!-- 4. Grade Checker -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-num green">04</div>
+        <div class="card-title">Student Grade Checker</div>
+      </div>
+      <div class="card-body">
+        <div class="field"><label>Marks (out of 100)</label><input type="number" id="gradeMarks" placeholder="e.g. 78" min="0" max="100"></div>
+        <p style="font-family:'Space Mono',monospace;font-size:0.65rem;color:var(--muted);margin-bottom:10px;line-height:1.7">
+          ≥90 → A &nbsp;|&nbsp; ≥75 → B &nbsp;|&nbsp; ≥60 → C &nbsp;|&nbsp; &lt;60 → Fail
+        </p>
+        <button class="btn green" onclick="calcGrade()">Get Grade</button>
+        <div class="result" id="gradeResult"></div>
+      </div>
+    </div>
+
+    <!-- 5. Weather Advisory -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-num green">05</div>
+        <div class="card-title">Weather Advisory System</div>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="field"><label>Temperature (°C)</label><input type="number" id="weatherTemp" placeholder="e.g. 35"></div>
+          <div class="field">
+            <label>Condition</label>
+            <select id="weatherCond">
+              <option value="sunny">☀️ Sunny</option>
+              <option value="cloudy">⛅ Cloudy</option>
+              <option value="rainy">🌧️ Rainy</option>
+              <option value="stormy">⛈️ Stormy</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn green" onclick="weatherAdvisory()">Get Advisory</button>
+        <div class="result" id="weatherResult"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ===========================
+// UTILITIES
+// ===========================
+function showResult(id, html, type='') {
+  const el = document.getElementById(id);
+  el.innerHTML = html;
+  el.className = 'result show ' + type;
+}
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+function fmt(n) { return parseFloat(n).toFixed(2); }
+
+// ===========================
+// 1. CART
+// ===========================
+function addCartItem() {
+  const container = document.getElementById('cartItems');
+  const div = document.createElement('div');
+  div.className = 'cart-item';
+  div.innerHTML = `
+    <input type="text" placeholder="Item name" class="item-name">
+    <input type="number" placeholder="Price" class="item-price" min="0">
+    <input type="number" placeholder="Qty" class="item-qty qty" min="1" value="1">
+    <button class="remove-btn" onclick="removeItem(this)">×</button>`;
+  container.appendChild(div);
+}
+function removeItem(btn) {
+  const items = document.querySelectorAll('#cartItems .cart-item');
+  if (items.length > 1) btn.closest('.cart-item').remove();
+}
+function calcCart() {
+  const prices = document.querySelectorAll('.item-price');
+  const qtys   = document.querySelectorAll('.item-qty');
+  const names  = document.querySelectorAll('.item-name');
+  let total = 0, rows = '';
+  for (let i = 0; i < prices.length; i++) {
+    const p = parseFloat(prices[i].value) || 0;
+    const q = parseInt(qtys[i].value) || 1;
+    const n = names[i].value || `Item ${i+1}`;
+    const sub = p * q;
+    total += sub;
+    rows += `${n}: $${fmt(p)} × ${q} = <strong>$${fmt(sub)}</strong>\n`;
+  }
+  // Formula shown: total = sum(price_i * qty_i)
+  showResult('cartResult', `${rows}\n<span class="big">Cart Total: $${fmt(total)}</span>`);
+}
+
+// ===========================
+// 2. COUPON DISCOUNT
+// ===========================
+function applyCoupon() {
+  const price = parseFloat(document.getElementById('couponPrice').value);
+  const code  = document.getElementById('couponCode').value.trim().toUpperCase();
+  if (isNaN(price)||price<=0) { showResult('couponResult','⚠ Enter a valid price.','warning'); return; }
+  if (code === 'SAVE10') {
+    // discountedPrice = originalPrice - (originalPrice * 10/100)
+    const discount = price * (10 / 100);
+    const final    = price - discount;
+    showResult('couponResult',
+      `Original: $${fmt(price)}\nDiscount (10%): −$${fmt(discount)}\n<span class="big green-text">You Pay: $${fmt(final)}</span>`,
+      'success');
+  } else {
+    showResult('couponResult', `❌ Coupon "${code}" is invalid.\nTry: SAVE10`, 'warning');
+  }
+}
+
+// ===========================
+// 3. BILL + 18% TAX
+// ===========================
+function calcTax() {
+  const sub = parseFloat(document.getElementById('taxSubtotal').value);
+  if (isNaN(sub)||sub<0) { showResult('taxResult','⚠ Enter a valid subtotal.','warning'); return; }
+  // tax = subtotal * 18 / 100
+  const tax   = sub * 18 / 100;
+  const total = sub + tax;
+  showResult('taxResult',
+    `Subtotal: $${fmt(sub)}\nTax (18%): +$${fmt(tax)}\n<span class="big">Total Bill: $${fmt(total)}</span>`);
+}
+
+// ===========================
+// 4. BMI
+// ===========================
+function calcBMI() {
+  const w = parseFloat(document.getElementById('bmiWeight').value);
+  const h = parseFloat(document.getElementById('bmiHeight').value) / 100; // cm to m
+  if (isNaN(w)||isNaN(h)||w<=0||h<=0) { showResult('bmiResult','⚠ Enter valid weight & height.','warning'); return; }
+  // BMI = weight / height²
+  const bmi = w / (h ** 2);
+  let cat = bmi < 18.5 ? '🔵 Underweight' : bmi < 25 ? '🟢 Normal' : bmi < 30 ? '🟡 Overweight' : '🔴 Obese';
+  showResult('bmiResult',
+    `Weight: ${w} kg | Height: ${fmt(h*100)} cm\nFormula: ${w} / ${fmt(h)}² \n<span class="big">BMI: ${fmt(bmi)}</span>\nCategory: <strong>${cat}</strong>`);
+}
+
+// ===========================
+// 5. SALARY
+// ===========================
+function calcSalary() {
+  const gross = parseFloat(document.getElementById('salaryGross').value);
+  const rate  = parseFloat(document.getElementById('salaryTax').value);
+  if (isNaN(gross)||isNaN(rate)||gross<0||rate<0||rate>100) { showResult('salaryResult','⚠ Enter valid values.','warning'); return; }
+  // netSalary = gross - (gross * rate/100)
+  const deduction = gross * rate / 100;
+  const net = gross - deduction;
+  showResult('salaryResult',
+    `Gross: $${fmt(gross)}\nTax (${rate}%): −$${fmt(deduction)}\n<span class="big green-text">Net Salary: $${fmt(net)}</span>`,
+    'success');
+}
+
+// ===========================
+// 6. RATINGS
+// ===========================
+function calcRating() {
+  const inputs = document.querySelectorAll('.rating-in');
+  let sum = 0, valid = true;
+  inputs.forEach(inp => {
+    const v = parseFloat(inp.value);
+    if (isNaN(v)||v<1||v>5) { valid = false; }
+    sum += v;
+  });
+  if (!valid) { showResult('ratingResult','⚠ Enter all 5 ratings between 1 and 5.','warning'); return; }
+  // avg = (r1+r2+r3+r4+r5) / 5
+  const avg = sum / 5;
+  const stars = '★'.repeat(Math.round(avg)) + '☆'.repeat(5-Math.round(avg));
+  showResult('ratingResult',
+    `Sum: ${sum} / 5 ratings\nFormula: ${sum} ÷ 5\n<span class="big">${fmt(avg)} / 5 ${stars}</span>`);
+}
+
+// ===========================
+// 7. DELIVERY CHARGE
+// ===========================
+function calcDelivery() {
+  const amt = parseFloat(document.getElementById('deliveryAmt').value);
+  if (isNaN(amt)||amt<0) { showResult('deliveryResult','⚠ Enter a valid order amount.','warning'); return; }
+  let charge, tier;
+  if (amt >= 100)     { charge = 0;  tier = 'Free delivery (≥$100)'; }
+  else if (amt >= 60) { charge = 2;  tier = 'Standard ($60–$99)'; }
+  else if (amt >= 30) { charge = 5;  tier = 'Standard ($30–$59)'; }
+  else                { charge = 8;  tier = 'Express (< $30)'; }
+  const total = amt + charge;
+  const cls = charge === 0 ? 'success' : '';
+  showResult('deliveryResult',
+    `Order: $${fmt(amt)}\nDelivery: ${charge === 0 ? '<strong style="color:#06d6a0">FREE</strong>' : '$' + fmt(charge)} — ${tier}\n<span class="big ${charge===0?'green-text':''}">You Pay: $${fmt(total)}</span>`,
+    cls);
+}
+
+// ===========================
+// 8. SIMPLE INTEREST
+// ===========================
+function calcSI() {
+  const P = parseFloat(document.getElementById('siP').value);
+  const R = parseFloat(document.getElementById('siR').value);
+  const T = parseFloat(document.getElementById('siT').value);
+  if ([P,R,T].some(v => isNaN(v)||v<0)) { showResult('siResult','⚠ Enter valid values.','warning'); return; }
+  // SI = (P × R × T) / 100
+  const SI    = (P * R * T) / 100;
+  const total = P + SI;
+  showResult('siResult',
+    `Principal: $${fmt(P)} | Rate: ${R}% | Time: ${T} yr\nSI = (${P} × ${R} × ${T}) / 100\n<span class="big">Interest: $${fmt(SI)}</span>\nTotal Amount: $${fmt(total)}`);
+}
+
+// ===========================
+// 9. BALANCE
+// ===========================
+function calcBalance() {
+  const bal = parseFloat(document.getElementById('balAmount').value);
+  const wd  = parseFloat(document.getElementById('balWithdraw').value);
+  if (isNaN(bal)||isNaN(wd)||bal<0||wd<0) { showResult('balResult','⚠ Enter valid amounts.','warning'); return; }
+  if (wd > bal) {
+    showResult('balResult', `❌ Insufficient funds!\nBalance: $${fmt(bal)} | Requested: $${fmt(wd)}`, 'warning');
+    return;
+  }
+  // remaining = balance - withdrawal
+  const remaining = bal - wd;
+  showResult('balResult',
+    `Balance: $${fmt(bal)}\nWithdrawal: −$${fmt(wd)}\n<span class="big green-text">Remaining: $${fmt(remaining)}</span>`,
+    'success');
+}
+
+// ===========================
+// 10. TIME CONVERTER
+// ===========================
+function convertTime() {
+  const mins = parseInt(document.getElementById('timeMin').value);
+  if (isNaN(mins)||mins<0) { showResult('timeResult','⚠ Enter valid minutes.','warning'); return; }
+  // hours = Math.floor(minutes / 60); remaining = minutes % 60
+  const hours = Math.floor(mins / 60);
+  const rem   = mins % 60;
+  showResult('timeResult',
+    `${mins} minutes\n= Math.floor(${mins} / 60) hrs + ${mins} % 60 min\n<span class="big">${hours} hour${hours!==1?'s':''} ${rem} minute${rem!==1?'s':''}</span>`);
+}
+
+// ===========================
+// IF-ELSE 1: LOGIN
+// ===========================
+function checkLogin() {
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  // if (user === 'admin' && pass === '1234') → success else fail
+  if (user === 'admin' && pass === '1234') {
+    showResult('loginResult', `✅ Login Successful!\nWelcome back, <strong>${user}</strong>!`, 'success');
+  } else if (user !== 'admin') {
+    showResult('loginResult', `❌ Username not found.\nCheck your credentials.`, 'warning');
+  } else {
+    showResult('loginResult', `❌ Wrong password.\nPlease try again.`, 'warning');
+  }
+}
+
+// ===========================
+// IF-ELSE 2: AGE CHECK
+// ===========================
+function checkAge() {
+  const age = parseInt(document.getElementById('ageInput').value);
+  if (isNaN(age)||age<0) { showResult('ageResult','⚠ Enter a valid age.','warning'); return; }
+  // if (age >= 18) → access granted else → blocked
+  if (age >= 18) {
+    showResult('ageResult', `Age: ${age}\n✅ <strong>Access Granted!</strong>\nYou meet the 18+ requirement.`, 'success');
+  } else {
+    showResult('ageResult', `Age: ${age}\n🚫 <strong>Access Denied!</strong>\nYou must be 18 or older to continue.`, 'warning');
+  }
+}
+
+// ===========================
+// IF-ELSE 3: DISCOUNT
+// ===========================
+function calcDiscount() {
+  const order = parseFloat(document.getElementById('discountOrder').value);
+  if (isNaN(order)||order<0) { showResult('discountResult','⚠ Enter a valid order amount.','warning'); return; }
+  let rate = 0, label = 'No discount';
+  // if (order > 200) → 20% | else if (order > 100) → 10% | else → 0%
+  if (order > 200)      { rate = 20; label = '20% off (order > $200)'; }
+  else if (order > 100) { rate = 10; label = '10% off (order > $100)'; }
+  const saving = order * rate / 100;
+  const final  = order - saving;
+  const cls = rate > 0 ? 'success' : '';
+  showResult('discountResult',
+    `Order: $${fmt(order)}\nDiscount: ${rate}% — ${label}\nSaving: $${fmt(saving)}\n<span class="big ${rate>0?'green-text':''}">Final Price: $${fmt(final)}</span>`,
+    cls);
+}
+
+// ===========================
+// IF-ELSE 4: GRADE
+// ===========================
+function calcGrade() {
+  const marks = parseInt(document.getElementById('gradeMarks').value);
+  if (isNaN(marks)||marks<0||marks>100) { showResult('gradeResult','⚠ Enter marks between 0 and 100.','warning'); return; }
+  let grade, emoji, cls='';
+  // if ≥90 A | ≥75 B | ≥60 C | else Fail
+  if (marks >= 90)      { grade = 'A'; emoji = '🏆'; cls = 'success'; }
+  else if (marks >= 75) { grade = 'B'; emoji = '🎯'; cls = 'success'; }
+  else if (marks >= 60) { grade = 'C'; emoji = '📚'; }
+  else                  { grade = 'Fail'; emoji = '📉'; cls = 'warning'; }
+  showResult('gradeResult',
+    `Marks: ${marks}/100\n${emoji} Grade: <span class="big ${cls==='success'?'green-text':cls==='warning'?'pink-text':''}">${grade}</span>`,
+    cls);
+}
+
+// ===========================
+// IF-ELSE 5: WEATHER
+// ===========================
+function weatherAdvisory() {
+  const temp  = parseFloat(document.getElementById('weatherTemp').value);
+  const cond  = document.getElementById('weatherCond').value;
+  if (isNaN(temp)) { showResult('weatherResult','⚠ Enter a temperature.','warning'); return; }
+
+  let advice = '';
+  // Condition check
+  if (cond === 'stormy') {
+    advice = '⛈️ <strong>Stormy!</strong> Stay indoors. Avoid travel.';
+  } else if (cond === 'rainy') {
+    advice = '🌧️ <strong>Rainy day.</strong> Carry an umbrella. Drive carefully.';
+  } else if (temp >= 35) {
+    advice = '🥵 <strong>Very Hot!</strong> Stay hydrated. Avoid peak sun hours.';
+  } else if (temp >= 20) {
+    advice = '😊 <strong>Pleasant weather.</strong> Great day to go outside!';
+  } else if (temp >= 10) {
+    advice = '🧥 <strong>Cool weather.</strong> Wear a light jacket.';
+  } else {
+    advice = '🥶 <strong>Cold!</strong> Bundle up. Wear warm layers.';
+  }
+
+  const cls = cond === 'stormy' ? 'warning' : (temp >= 20 && cond !== 'rainy') ? 'success' : '';
+  showResult('weatherResult', `Temp: ${temp}°C | Condition: ${cond}\n${advice}`, cls);
+}
+</script>
+</body>
+</html>
